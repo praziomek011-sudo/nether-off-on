@@ -5,18 +5,23 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class NetherToggle extends JavaPlugin implements Listener {
 
     private boolean netherEnabled = true;
+    private boolean endEnabled = true;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         netherEnabled = getConfig().getBoolean("nether-enabled", true);
+        endEnabled = getConfig().getBoolean("end-enabled", true);
         getServer().getPluginManager().registerEvents(this, this);
-        getLogger().info("NetherToggle wlaczony. Nether: " + (netherEnabled ? "ON" : "OFF"));
+        getLogger().info("NetherToggle v2 wlaczony. Nether: "
+                + (netherEnabled ? "ON" : "OFF")
+                + " | End: " + (endEnabled ? "ON" : "OFF"));
     }
 
     @Override
@@ -26,31 +31,44 @@ public class NetherToggle extends JavaPlugin implements Listener {
             return true;
         }
         if (args.length != 1) {
-            sender.sendMessage("§eUzycie: /nether <on|off>");
+            sender.sendMessage("§eUzycie: /" + cmd.getName() + " <on|off>");
             return true;
         }
-        if (args[0].equalsIgnoreCase("off")) {
-            netherEnabled = false;
-            getConfig().set("nether-enabled", false);
+
+        String arg = args[0].toLowerCase();
+        if (!arg.equals("on") && !arg.equals("off")) {
+            sender.sendMessage("§eUzycie: /" + cmd.getName() + " <on|off>");
+            return true;
+        }
+        boolean state = arg.equals("on");
+
+        if (cmd.getName().equalsIgnoreCase("nether")) {
+            netherEnabled = state;
+            getConfig().set("nether-enabled", state);
             saveConfig();
-            sender.sendMessage("§cNether zostal WYLACZONY! Wejscie zablokowane.");
-        } else if (args[0].equalsIgnoreCase("on")) {
-            netherEnabled = true;
-            getConfig().set("nether-enabled", true);
+            sender.sendMessage(state
+                    ? "§aNether zostal WLACZONY!"
+                    : "§cNether zostal WYLACZONY! Wejscie zablokowane.");
+        } else if (cmd.getName().equalsIgnoreCase("end")) {
+            endEnabled = state;
+            getConfig().set("end-enabled", state);
             saveConfig();
-            sender.sendMessage("§aNether zostal WLACZONY!");
-        } else {
-            sender.sendMessage("§eUzycie: /nether <on|off>");
+            sender.sendMessage(state
+                    ? "§aEnd zostal WLACZONY!"
+                    : "§cEnd zostal WYLACZONY! Wejscie zablokowane.");
         }
         return true;
     }
 
     @EventHandler
     public void onPortal(PlayerPortalEvent e) {
-        if (netherEnabled) return;
-        if (e.getCause() == PlayerPortalEvent.TeleportCause.NETHER_PORTAL) {
+        TeleportCause cause = e.getCause();
+        if (!netherEnabled && cause == TeleportCause.NETHER_PORTAL) {
             e.setCancelled(true);
             e.getPlayer().sendMessage("§cNether jest obecnie wylaczony!");
+        } else if (!endEnabled && cause == TeleportCause.END_PORTAL) {
+            e.setCancelled(true);
+            e.getPlayer().sendMessage("§cEnd jest obecnie wylaczony!");
         }
     }
 }
