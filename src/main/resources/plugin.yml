@@ -1,16 +1,19 @@
 name: NetherToggle
-version: 1.0
+version: 2.0
 main: pl.nethertoggle.NetherToggle
 api-version: '1.20'
 author: Ty
-description: Blokuje wejscie do netheru
+description: Blokuje wejscie do netheru i endu
 
 commands:
   nether:
     description: Zarzadzaj netherem
     usage: /nether <on|off>
+  end:
+    description: Zarzadzaj endem
+    usage: /end <on|off>
 
 permissions:
   nethertoggle.admin:
-    description: Pozwala uzywac /nether
+    description: Pozwala uzywac /nether i /end
     default: op
