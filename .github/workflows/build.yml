@@ -1,0 +1,33 @@
+name: Build Plugin
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kodu
+        uses: actions/checkout@v4
+
+      - name: Ustaw Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      - name: Build Maven
+        run: mvn clean package -B
+
+      - name: Upload JAR jako artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetherToggle
+          path: target/NetherToggle.jar
+          if-no-files-found: error
